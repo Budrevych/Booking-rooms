@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { MeetingRoom } from "../../lib/types";
 
+interface RoomFormInputs {
+  name: string;
+  description: string;
+}
+
 interface RoomFormProps {
   initialData?: MeetingRoom;
-  onSubmit: (name: string, description: string) => Promise<void>;
+  onSubmit: (data: RoomFormInputs) => Promise<void>;
   isSubmitting: boolean;
   onCancel?: () => void;
 }
@@ -23,14 +28,21 @@ const RoomForm: React.FC<RoomFormProps> = ({
     if (initialData) {
       setName(initialData.name);
       setDescription(initialData.description);
+    } else {
+      setName("");
+      setDescription("");
     }
   }, [initialData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(name, description);
-    setName("");
-    setDescription("");
+
+    await onSubmit({ name, description });
+
+    if (!initialData) {
+      setName("");
+      setDescription("");
+    }
   };
 
   return (
@@ -73,7 +85,7 @@ const RoomForm: React.FC<RoomFormProps> = ({
         />
       </div>
       <div className="flex justify-end space-x-3">
-        {onCancel && (
+        {initialData && onCancel && (
           <button
             type="button"
             onClick={onCancel}
